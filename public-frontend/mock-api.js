@@ -33,8 +33,7 @@ const SEED_APPS = [
     "has_outreach": 1,
     "outreach_notes": "Sarah Chen via LinkedIn",
     "notes": "Strong fit \u2014 distributed team experience resonated",
-    "job_description": "We are looking for a Technical Program Manager to lead delivery...\n\nResponsibilities:\n- Own delivery roadmap across 3 engineering teams\n- Build capacity planning frameworks\n- Drive sprint ceremonies and retrospectives\n\nRequirements:\n- 5+ years TPM or delivery management experience\n- Strong JIRA expertise\n- Experience with distributed teams",
-    "timeline_id": 1
+    "job_description": "We are looking for a Technical Program Manager to lead delivery...\n\nResponsibilities:\n- Own delivery roadmap across 3 engineering teams\n- Build capacity planning frameworks\n- Drive sprint ceremonies and retrospectives\n\nRequirements:\n- 5+ years TPM or delivery management experience\n- Strong JIRA expertise\n- Experience with distributed teams"
   },
   {
     "id": 2,
@@ -62,8 +61,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": "Strong fit \u2014 distributed team experience resonated",
-    "job_description": "We are looking for a Technical Program Manager to lead delivery...\n\nResponsibilities:\n- Own delivery roadmap across 3 engineering teams\n- Build capacity planning frameworks\n- Drive sprint ceremonies and retrospectives\n\nRequirements:\n- 5+ years TPM or delivery management experience\n- Strong JIRA expertise\n- Experience with distributed teams",
-    "timeline_id": 2
+    "job_description": "We are looking for a Technical Program Manager to lead delivery...\n\nResponsibilities:\n- Own delivery roadmap across 3 engineering teams\n- Build capacity planning frameworks\n- Drive sprint ceremonies and retrospectives\n\nRequirements:\n- 5+ years TPM or delivery management experience\n- Strong JIRA expertise\n- Experience with distributed teams"
   },
   {
     "id": 3,
@@ -91,8 +89,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": "Strong fit \u2014 distributed team experience resonated",
-    "job_description": "We are looking for a Technical Program Manager to lead delivery...\n\nResponsibilities:\n- Own delivery roadmap across 3 engineering teams\n- Build capacity planning frameworks\n- Drive sprint ceremonies and retrospectives\n\nRequirements:\n- 5+ years TPM or delivery management experience\n- Strong JIRA expertise\n- Experience with distributed teams",
-    "timeline_id": 3
+    "job_description": "We are looking for a Technical Program Manager to lead delivery...\n\nResponsibilities:\n- Own delivery roadmap across 3 engineering teams\n- Build capacity planning frameworks\n- Drive sprint ceremonies and retrospectives\n\nRequirements:\n- 5+ years TPM or delivery management experience\n- Strong JIRA expertise\n- Experience with distributed teams"
   },
   {
     "id": 4,
@@ -122,8 +119,7 @@ const SEED_APPS = [
     "outreach_notes": "Rachel Moore via LinkedIn",
     "has_referral": 1,
     "notes": "Offer received \u2014 evaluating",
-    "job_description": null,
-    "timeline_id": 4
+    "job_description": null
   },
   {
     "id": 5,
@@ -151,8 +147,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 6,
@@ -180,8 +175,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 7,
@@ -209,8 +203,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 8,
@@ -238,8 +231,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 9,
@@ -267,8 +259,7 @@ const SEED_APPS = [
     "has_outreach": 1,
     "outreach_notes": "Marcus Webb via LinkedIn",
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 10,
@@ -296,8 +287,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 11,
@@ -326,8 +316,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 12,
@@ -355,8 +344,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 13,
@@ -384,8 +372,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 14,
@@ -413,8 +400,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 15,
@@ -442,8 +428,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 16,
@@ -471,8 +456,7 @@ const SEED_APPS = [
     "has_outreach": 1,
     "outreach_notes": "Hiring manager via LinkedIn",
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 17,
@@ -500,8 +484,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 18,
@@ -529,8 +512,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 19,
@@ -558,8 +540,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 20,
@@ -587,8 +568,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": 5
+    "job_description": null
   },
   {
     "id": 21,
@@ -616,8 +596,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": 6
+    "job_description": null
   },
   {
     "id": 22,
@@ -645,8 +624,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": 7
+    "job_description": null
   },
   {
     "id": 23,
@@ -674,8 +652,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": 8
+    "job_description": null
   },
   {
     "id": 24,
@@ -703,8 +680,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 25,
@@ -732,8 +708,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 26,
@@ -762,8 +737,7 @@ const SEED_APPS = [
     "outreach_notes": null,
     "has_referral": 1,
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 27,
@@ -791,8 +765,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 28,
@@ -820,8 +793,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   },
   {
     "id": 29,
@@ -849,8 +821,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": 9
+    "job_description": null
   },
   {
     "id": 30,
@@ -879,8 +850,7 @@ const SEED_APPS = [
     "has_outreach": 0,
     "outreach_notes": null,
     "notes": null,
-    "job_description": null,
-    "timeline_id": null
+    "job_description": null
   }
 ];
 const SEED_TIMELINES = [
@@ -1179,6 +1149,9 @@ initSeedDates();
 // ── Session state (survives refresh, resets on tab close) ────────────────────
 const STORAGE_KEY = "cats_demo_state";
 
+// One timeline per application, linked only by timeline.application_id (mirrors the DB)
+const _tlOf = (s, appId) => s.timelines.find(t=>t.application_id===appId) || null;
+
 function loadState() {
   try {
     const s = sessionStorage.getItem(STORAGE_KEY);
@@ -1269,11 +1242,11 @@ window.mockApi = async function(action, method="GET", body=null, params={}) {
     const total = apps.length;
     const active = apps.filter(a=>["Interviewing","Offer"].includes(a.status)).length;
     const reached_recruiter = apps.filter(a=>{
-      const tl = s.timelines.find(t=>t.id===a.timeline_id);
+      const tl = _tlOf(s, a.id);
       return tl?.date_recruiter;
     }).length;
     const reached_final = apps.filter(a=>{
-      const tl = s.timelines.find(t=>t.id===a.timeline_id);
+      const tl = _tlOf(s, a.id);
       if (!tl) return false;
       return s.rounds.some(r=>r.timeline_id===tl.id && r.is_final_round);
     }).length;
@@ -1315,7 +1288,7 @@ window.mockApi = async function(action, method="GET", body=null, params={}) {
     if (params.stage_filter) {
       const stage = params.stage_filter;
       apps = apps.filter(a=>{
-        const tl = s.timelines.find(t=>t.id===a.timeline_id);
+        const tl = _tlOf(s, a.id);
         const rnds = tl ? s.rounds.filter(r=>r.timeline_id===tl.id) : [];
         const nDated = rnds.filter(r=>r.interview_date).length;
         const offered = !!tl?.offer_date || ["Offer","Accepted"].includes(a.status);
@@ -1372,17 +1345,18 @@ window.mockApi = async function(action, method="GET", body=null, params={}) {
       return b.date_applied.localeCompare(a.date_applied);
     };
     apps.sort(sortFn);
-    return apps;
+    return apps.map(a=>({ ...a, timeline_id: _tlOf(s, a.id)?.id ?? null }));
   }
 
   // ── Application — single ───────────────────────────────────────────────────
   if (action === "application") {
     const found = s.apps.find(a=>a.id===parseInt(params.id));
     if (!found) throw new Error("Not found");
-    const tl = found.timeline_id ? s.timelines.find(t=>t.id===found.timeline_id) : null;
+    const tl = _tlOf(s, found.id);
     // Seed data predates applications.date_closed — fall back like the migration backfill
-    const app = (!found.date_closed && MOCK_CLOSED_STATUSES.includes(found.status))
-      ? { ...found, date_closed: tl?.date_closed || (found.updated_at||"").slice(0,10) || null } : found;
+    const app = { ...found, timeline_id: tl?.id ?? null,
+      ...((!found.date_closed && MOCK_CLOSED_STATUSES.includes(found.status))
+        ? { date_closed: tl?.date_closed || (found.updated_at||"").slice(0,10) || null } : {}) };
     const rounds = tl ? s.rounds.filter(r=>r.timeline_id===tl.id).sort((a,b)=>a.round_order-b.round_order) : [];
     let tlFull = null, roundsFull = rounds;
     if (tl) {
@@ -1401,7 +1375,7 @@ window.mockApi = async function(action, method="GET", body=null, params={}) {
   if (action === "application_add") {
     if (!s.auth) throw new Error("Not authenticated");
     const newApp = { ...body, date_closed: _mockAppDateClosed(body), id: s.nextAppId++, user_id: 1, via_recruiting_firm: body.via_recruiting_firm?1:0,
-      status: body.status || "Applied", timeline_id: null,
+      status: body.status || "Applied",
       created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
     s.apps.push(newApp);
     if (newApp.status === "Interviewing") _mockAutoCreateTimeline(s, newApp.id);
@@ -1415,11 +1389,13 @@ window.mockApi = async function(action, method="GET", body=null, params={}) {
     const idx = s.apps.findIndex(a=>a.id===parseInt(params.id));
     if (idx < 0) throw new Error("Not found");
     const prev = s.apps[idx];
-    s.apps[idx] = { ...prev, ...body, date_closed: _mockAppDateClosed(body), id: prev.id, via_recruiting_firm: body.via_recruiting_firm?1:0 };
-    if (body.status === "Interviewing" && !prev.timeline_id) _mockAutoCreateTimeline(s, prev.id);
+    const { timeline_id: _ignored, ...fields } = body; // never store a back-pointer on the app
+    s.apps[idx] = { ...prev, ...fields, date_closed: _mockAppDateClosed(body), id: prev.id, via_recruiting_firm: body.via_recruiting_firm?1:0 };
+    const prevTl = _tlOf(s, prev.id);
+    if (body.status === "Interviewing" && !prevTl) _mockAutoCreateTimeline(s, prev.id);
     // Save timeline updates if provided
-    if (prev.timeline_id && body.date_recruiter !== undefined) {
-      const ti = s.timelines.findIndex(t=>t.id===prev.timeline_id);
+    if (prevTl && body.date_recruiter !== undefined) {
+      const ti = s.timelines.findIndex(t=>t.id===prevTl.id);
       if (ti >= 0) Object.assign(s.timelines[ti], {
         date_recruiter: body.date_recruiter||null, recruiter_name: body.recruiter_name||null,
         date_screening: body.date_screening||null, screener_name: body.screener_name||null,
@@ -1436,9 +1412,10 @@ window.mockApi = async function(action, method="GET", body=null, params={}) {
     if (!s.auth) throw new Error("Not authenticated");
     const app = s.apps.find(a=>a.id===parseInt(params.id));
     if (!app) throw new Error("Not found");
-    if (app.timeline_id) {
-      s.rounds = s.rounds.filter(r=>r.timeline_id!==app.timeline_id);
-      s.timelines = s.timelines.filter(t=>t.id!==app.timeline_id);
+    const delTl = _tlOf(s, app.id);
+    if (delTl) {
+      s.rounds = s.rounds.filter(r=>r.timeline_id!==delTl.id);
+      s.timelines = s.timelines.filter(t=>t.id!==delTl.id);
     }
     s.apps = s.apps.filter(a=>a.id!==parseInt(params.id));
     saveState(s);
@@ -1453,13 +1430,11 @@ window.mockApi = async function(action, method="GET", body=null, params={}) {
     app.status = body.status;
     const today = body.today || localToday();
     app.date_closed = MOCK_CLOSED_STATUSES.includes(body.status) ? today : null;
-    if (app.timeline_id) {
-      const tl = s.timelines.find(t=>t.id===app.timeline_id);
-      if (tl) {
-        if (body.status === "Ghosted") { tl.pending=0; tl.date_closed=null; }
-        else if (["Rejected","Not Selected","No Answer","Withdrawn","Accepted"].includes(body.status)) { tl.pending=0; tl.date_closed=today; }
-        else if (["Interviewing","Offer","Applied"].includes(body.status)) { tl.pending=1; tl.date_closed=null; }
-      }
+    const tl = _tlOf(s, app.id);
+    if (tl) {
+      if (body.status === "Ghosted") { tl.pending=0; tl.date_closed=null; }
+      else if (["Rejected","Not Selected","No Answer","Withdrawn","Accepted"].includes(body.status)) { tl.pending=0; tl.date_closed=today; }
+      else if (["Interviewing","Offer","Applied"].includes(body.status)) { tl.pending=1; tl.date_closed=null; }
     } else if (body.status === "Interviewing") {
       _mockAutoCreateTimeline(s, app.id, today);
     }
@@ -1509,7 +1484,7 @@ window.mockApi = async function(action, method="GET", body=null, params={}) {
       date_closed: body.date_closed||null,
       offer_date: body.offer_date||null, offer_notes: body.offer_notes||null });
     // Keep the application's closed date in sync with the timeline's
-    const linked = s.apps.find(a=>a.timeline_id===s.timelines[ti].id);
+    const linked = s.apps.find(a=>a.id===s.timelines[ti].application_id);
     if (linked) linked.date_closed = body.date_closed||null;
     saveState(s);
     return null;
@@ -1520,7 +1495,6 @@ window.mockApi = async function(action, method="GET", body=null, params={}) {
     if (!s.auth) throw new Error("Not authenticated");
     s.rounds = s.rounds.filter(r=>r.timeline_id!==parseInt(params.id));
     s.timelines = s.timelines.filter(t=>t.id!==parseInt(params.id));
-    s.apps.forEach(a=>{ if(a.timeline_id===parseInt(params.id)) a.timeline_id=null; });
     saveState(s);
     return null;
   }
@@ -1564,12 +1538,12 @@ window.mockApi = async function(action, method="GET", body=null, params={}) {
     if (params.date_to)   apps = apps.filter(a=>a.date_applied <= params.date_to);
     apps.sort((a,b)=>a.date_applied.localeCompare(b.date_applied));
     return apps.map(a => {
-      const tl = a.timeline_id ? s.timelines.find(t=>t.id===a.timeline_id) : null;
+      const tl = _tlOf(s, a.id);
       const rounds = tl
         ? s.rounds.filter(r=>r.timeline_id===tl.id).sort((a,b)=>a.round_order-b.round_order)
             .map(r=>({ interview_date:r.interview_date, interview_type:r.interview_type, interviewer:r.interviewer }))
         : [];
-      return { ...a,
+      return { ...a, timeline_id: tl?.id ?? null,
         date_recruiter: tl?.date_recruiter||null, recruiter_name: tl?.recruiter_name||null,
         date_screening: tl?.date_screening||null, screener_name: tl?.screener_name||null,
         screening_type: tl?.screening_type||null, offer_date: tl?.offer_date||null,
@@ -1624,5 +1598,4 @@ function _mockAutoCreateTimeline(state, appId, today=null) {
     pending: 1, date_closed: null, offer_date: null, offer_notes: null,
     application_id: appId };
   state.timelines.push(tl);
-  app.timeline_id = tl.id;
 }

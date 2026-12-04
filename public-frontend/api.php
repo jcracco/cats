@@ -174,7 +174,7 @@ if ($action === 'stats') {
     };
     $total              = (int)$q("SELECT COUNT(*) FROM applications WHERE user_id=?");
     $active             = (int)$q("SELECT COUNT(*) FROM applications WHERE user_id=? AND status IN ('Interviewing','Offer')");
-    $reached_recruiter  = (int)$q("SELECT COUNT(*) FROM applications a JOIN timeline_entries t ON a.timeline_id=t.id WHERE a.user_id=? AND t.date_recruiter IS NOT NULL");
+    $reached_recruiter  = (int)$q("SELECT COUNT(*) FROM applications a JOIN timeline_entries t ON t.application_id=a.id WHERE a.user_id=? AND t.date_recruiter IS NOT NULL");
     $avg_rating         = round((float)$q("SELECT AVG(rating) FROM applications WHERE user_id=? AND rating IS NOT NULL"), 1);
     $closed_positive    = (int)$q("SELECT COUNT(*) FROM applications WHERE user_id=? AND status='Accepted'");
     $closed_reached     = (int)$q("SELECT COUNT(*) FROM applications WHERE user_id=? AND status IN ('Rejected','Ghosted')");
@@ -312,10 +312,10 @@ if ($action === 'applications') {
                     a.job_title, a.location_type, a.location_detail, a.days_onsite,
                     a.source, a.referrer_name, a.applied_through, a.resume_version, a.rating, a.status,
                     a.salary_requested, a.salary_listed, a.salary_type,
-                    a.job_link, a.dashboard_link, a.job_id, a.timeline_id,
+                    a.job_link, a.dashboard_link, a.job_id, tl.id AS timeline_id,
                     a.cover_letter, a.has_outreach, a.outreach_notes, a.has_referral"
          . ($is_auth ? ", a.contacts" : "")
-         . " FROM applications a WHERE " . implode(' AND ', $where)
+         . " FROM applications a LEFT JOIN timeline_entries tl ON tl.application_id = a.id WHERE " . implode(' AND ', $where)
          . " ORDER BY $group_order, $sort_sql";
 
     $stmt = $pdo->prepare($sql);
@@ -383,23 +383,22 @@ if ($action === 'application') {
 
     $timeline = null;
     $rounds   = [];
-    if ($app['timeline_id']) {
-        $ts = $pdo->prepare("SELECT * FROM timeline_entries WHERE id=?");
-        $ts->execute([$app['timeline_id']]);
-        $timeline = $ts->fetch() ?: null;
-        if ($timeline) {
-            $rs = $pdo->prepare("SELECT * FROM interview_rounds WHERE timeline_id=? ORDER BY round_order ASC");
-            $rs->execute([$app['timeline_id']]);
-            $rounds = $rs->fetchAll();
+    $ts = $pdo->prepare("SELECT * FROM timeline_entries WHERE application_id=?");
+    $ts->execute([$id]);
+    $timeline = $ts->fetch() ?: null;
+    $app['timeline_id'] = $timeline ? (int)$timeline['id'] : null; // kept in the response for the frontend
+    if ($timeline) {
+        $rs = $pdo->prepare("SELECT * FROM interview_rounds WHERE timeline_id=? ORDER BY round_order ASC");
+        $rs->execute([$timeline['id']]);
+        $rounds = $rs->fetchAll();
 
-            $ord = _interview_ordinals($pdo, $uid);
-            $timeline['screening_overall_number'] = $timeline['date_screening']
-                ? ($ord['screening'][$timeline['id']] ?? null) : null;
-            foreach ($rounds as &$r) {
-                $r['overall_number'] = $ord['round'][$r['id']] ?? null;
-            }
-            unset($r);
+        $ord = _interview_ordinals($pdo, $uid);
+        $timeline['screening_overall_number'] = $timeline['date_screening']
+            ? ($ord['screening'][$timeline['id']] ?? null) : null;
+        foreach ($rounds as &$r) {
+            $r['overall_number'] = $ord['round'][$r['id']] ?? null;
         }
+        unset($r);
     }
     ok(['application' => $app, 'timeline' => $timeline, 'rounds' => $rounds]);
 }
@@ -438,7 +437,9 @@ if ($action === 'application_add') {
 if ($action === 'application_update') {
     auth_required();
     $id = (int)($_GET['id']??0); $b = body(); $pdo = db(); $uid = authed_uid();
-    $cur = $pdo->prepare("SELECT status,timeline_id FROM applications WHERE id=? AND user_id=?");
+    $cur = $pdo->prepare("SELECT a.status, t.id AS timeline_id FROM applications a
+                          LEFT JOIN timeline_entries t ON t.application_id = a.id
+                          WHERE a.id=? AND a.user_id=?");
     $cur->execute([$id, $uid]); $current = $cur->fetch();
     if (!$current) fail('Not found', 404);
     $stmt = $pdo->prepare("UPDATE applications SET
@@ -470,13 +471,11 @@ if ($action === 'application_update') {
 if ($action === 'application_delete') {
     auth_required();
     $id = (int)($_GET['id']??0); $pdo = db(); $uid = authed_uid();
-    $row = $pdo->prepare("SELECT timeline_id FROM applications WHERE id=? AND user_id=?");
-    $row->execute([$id, $uid]); $app = $row->fetch();
-    if (!$app) fail('Not found', 404);
-    if ($app['timeline_id']) {
-        $pdo->prepare("DELETE FROM interview_rounds WHERE timeline_id=?")->execute([$app['timeline_id']]);
-        $pdo->prepare("DELETE FROM timeline_entries WHERE id=?")->execute([$app['timeline_id']]);
-    }
+    if (!_owns_application($pdo, $id, $uid)) fail('Not found', 404);
+    // Timeline entry and its rounds go with it (FK cascades); explicit for clarity
+    $pdo->prepare("DELETE r FROM interview_rounds r JOIN timeline_entries t ON r.timeline_id = t.id
+                   WHERE t.application_id=?")->execute([$id]);
+    $pdo->prepare("DELETE FROM timeline_entries WHERE application_id=?")->execute([$id]);
     $pdo->prepare("DELETE FROM applications WHERE id=? AND user_id=?")->execute([$id, $uid]);
     ok();
 }
@@ -555,6 +554,9 @@ if ($action === 'timeline_add') {
     auth_required(); $b = body(); $pdo = db(); $uid = authed_uid();
     $app_id = int_or_null($b, 'application_id');
     if (!$app_id || !_owns_application($pdo, $app_id, $uid)) fail('Not found', 404);
+    $dup = $pdo->prepare("SELECT 1 FROM timeline_entries WHERE application_id=?");
+    $dup->execute([$app_id]);
+    if ($dup->fetch()) fail('This application already has a timeline', 409);
     $stmt = $pdo->prepare("INSERT INTO timeline_entries
         (date_recruiter,recruiter_name,date_screening,screener_name,
          screening_type,pending,date_closed,offer_date,offer_notes,application_id)
@@ -583,7 +585,8 @@ if ($action === 'timeline_update') {
         date_or_null($b,'offer_date'), str_or_null($b,'offer_notes'), $id,
     ]);
     // Keep the application's closed date in sync with the timeline's
-    $pdo->prepare("UPDATE applications SET date_closed=? WHERE timeline_id=? AND user_id=?")
+    $pdo->prepare("UPDATE applications SET date_closed=?
+                   WHERE id=(SELECT application_id FROM timeline_entries WHERE id=?) AND user_id=?")
         ->execute([date_or_null($b,'date_closed'), $id, $uid]);
     ok();
 }
@@ -594,7 +597,6 @@ if ($action === 'timeline_delete') {
     if (!_owns_timeline($pdo, $id, $uid)) fail('Not found', 404);
     $pdo->prepare("DELETE FROM interview_rounds WHERE timeline_id=?")->execute([$id]);
     $pdo->prepare("DELETE FROM timeline_entries WHERE id=?")->execute([$id]);
-    $pdo->prepare("UPDATE applications SET timeline_id=NULL WHERE timeline_id=?")->execute([$id]);
     ok();
 }
 
@@ -680,11 +682,11 @@ if ($action === 'export') {
     if ($date_to)   { $where[] = "a.date_applied <= ?"; $params[] = $date_to; }
 
     $stmt = $pdo->prepare("
-        SELECT a.*,
+        SELECT a.*, t.id AS timeline_id,
                t.date_recruiter, t.recruiter_name, t.date_screening, t.screener_name,
                t.screening_type, t.offer_date, t.offer_notes, t.date_closed AS timeline_date_closed
         FROM applications a
-        LEFT JOIN timeline_entries t ON a.timeline_id = t.id
+        LEFT JOIN timeline_entries t ON t.application_id = a.id
         WHERE " . implode(' AND ', $where) . "
         ORDER BY a.date_applied ASC, a.id ASC
     ");
@@ -710,8 +712,6 @@ function _auto_create_timeline(PDO $pdo, int $app_id, array $b): void {
     $today = isset($b['today']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $b['today']) ? $b['today'] : gmdate('Y-m-d');
     $stmt  = $pdo->prepare("INSERT INTO timeline_entries (pending, date_recruiter, application_id) VALUES (1, ?, ?)");
     $stmt->execute([$today, $app_id]);
-    $tid = (int)$pdo->lastInsertId();
-    $pdo->prepare("UPDATE applications SET timeline_id=? WHERE id=?")->execute([$tid, $app_id]);
 }
 
 // ── Application — quick status update ────────────────────────────────────────
@@ -723,7 +723,9 @@ if ($action === 'application_status') {
     $stmt = $pdo->prepare("UPDATE applications SET status=?, date_closed=? WHERE id=? AND user_id=?");
     $stmt->execute([$status, in_array($status, CLOSED_STATUSES, true) ? date('Y-m-d') : null, $id, $uid]);
     // Sync timeline entry if one exists
-    $cur = $pdo->prepare("SELECT timeline_id, company, job_title, date_applied, rating, via_recruiting_firm, recruiting_firm FROM applications WHERE id=? AND user_id=?");
+    $cur = $pdo->prepare("SELECT t.id AS timeline_id, a.company, a.job_title, a.date_applied, a.rating, a.via_recruiting_firm, a.recruiting_firm
+                          FROM applications a LEFT JOIN timeline_entries t ON t.application_id = a.id
+                          WHERE a.id=? AND a.user_id=?");
     $cur->execute([$id, $uid]); $app = $cur->fetch();
     if ($app && $app['timeline_id']) {
         $tid   = $app['timeline_id'];

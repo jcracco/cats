@@ -188,8 +188,7 @@ CREATE TABLE IF NOT EXISTS applications (
     notes               TEXT                        DEFAULT NULL,
     job_description     LONGTEXT                    DEFAULT NULL,
 
-    -- Timeline link
-    timeline_id         INT UNSIGNED                DEFAULT NULL,
+    -- Timeline: linked from timeline_entries.application_id (one-to-one), not stored here
 
     created_at          TIMESTAMP                   NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at          TIMESTAMP                   NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -198,8 +197,7 @@ CREATE TABLE IF NOT EXISTS applications (
     INDEX idx_user_id       (user_id),
     INDEX idx_date_applied  (date_applied),
     INDEX idx_status        (status),
-    INDEX idx_rating        (rating),
-    INDEX idx_timeline_id   (timeline_id)
+    INDEX idx_rating        (rating)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
@@ -230,14 +228,15 @@ CREATE TABLE IF NOT EXISTS timeline_entries (
     pending             TINYINT                     NOT NULL DEFAULT 1,
     date_closed         DATE                        DEFAULT NULL,  -- NULL only for Ghosted
 
-    -- Link to application (required — no orphan timeline entries)
+    -- Link to application (required — no orphan timeline entries).
+    -- This is the ONLY link between the two tables; UNIQUE keeps it one-to-one.
     application_id      INT UNSIGNED                NOT NULL,
 
     created_at          TIMESTAMP                   NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at          TIMESTAMP                   NOT NULL DEFAULT CURRENT_TIMESTAMP
                                                     ON UPDATE CURRENT_TIMESTAMP,
 
-    INDEX idx_application_id (application_id),
+    UNIQUE KEY uq_timeline_app (application_id),
     INDEX idx_pending        (pending)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -289,11 +288,6 @@ ALTER TABLE applications
     ADD CONSTRAINT fk_app_user
         FOREIGN KEY (user_id) REFERENCES users(id)
         ON DELETE CASCADE;
-
-ALTER TABLE applications
-    ADD CONSTRAINT fk_app_timeline
-        FOREIGN KEY (timeline_id) REFERENCES timeline_entries(id)
-        ON DELETE SET NULL;
 
 ALTER TABLE timeline_entries
     ADD CONSTRAINT fk_timeline_app

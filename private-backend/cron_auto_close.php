@@ -32,7 +32,7 @@ $count = $stmt->rowCount();
 if ($count > 0) {
     $pdo->query("
         UPDATE timeline_entries t
-        JOIN applications a ON t.id = a.timeline_id
+        JOIN applications a ON a.id = t.application_id
         SET t.pending = 0, t.date_closed = CURDATE()
         WHERE a.status = 'No Answer'
         AND a.date_applied < DATE_SUB(CURDATE(), INTERVAL 60 DAY)

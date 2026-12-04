@@ -21,7 +21,7 @@ const SHARE_SLIM_COLS = [
     'rating', 'status',
     'salary_requested', 'salary_listed', 'salary_type',
     'cover_letter', 'has_outreach', 'outreach_notes', 'has_referral',
-    'notes', 'timeline_id',
+    'notes',
 ];
 
 function share_user_id(PDO $pdo, string $token): ?int {
@@ -38,12 +38,12 @@ function share_applications(PDO $pdo, int $uid, bool $slim): array {
         : 'a.*';
 
     $stmt = $pdo->prepare("
-        SELECT $cols,
+        SELECT $cols, t.id AS timeline_id,
                t.date_recruiter, t.recruiter_name, t.date_screening, t.screener_name,
                t.screening_type, t.offer_date, t.offer_notes,
                t.date_closed AS timeline_date_closed, t.pending
         FROM applications a
-        LEFT JOIN timeline_entries t ON a.timeline_id = t.id
+        LEFT JOIN timeline_entries t ON t.application_id = a.id
         WHERE a.user_id = ?
         ORDER BY a.date_applied ASC, a.id ASC
     ");

@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.0.1
+- Schema: the application ↔ timeline link is now stored once, in `timeline_entries.application_id` (made UNIQUE, one timeline per application). `applications.timeline_id` can be removed; the API still returns `timeline_id`, now derived by join.
+
 ## v2.0.0 — 2026-06-12
 - Multi-user support with `users` table; all applications scoped to authenticated user (breaking schema change — run migrate_v1_to_v2.sql)
 - Admin page (`admin.php`) for user management via `ADMIN_TOKEN` URL parameter
