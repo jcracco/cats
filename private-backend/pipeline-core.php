@@ -290,6 +290,13 @@ function TimelineTooltip({ item, tipPos }) {
   const total  = item.rejected ? dBw(item.applied,item.rejected) : null;
   const sameRS = item.recruiter===item.screening;
   const rounds = item.rounds || [];
+  // "Nd later" counts from the most recent step that actually happened, so a
+  // skipped step (no recruiter call, no screening, no rounds) doesn't leave a blank.
+  const latest     = (...dates) => dates.reverse().find(Boolean) || null;
+  const lastRound  = rounds.length > 0 ? rounds[rounds.length-1] : null;
+  const beforeRounds = latest(item.applied, item.recruiter, item.screening);
+  const beforeOffer  = latest(beforeRounds, lastRound);
+  const beforeClose  = latest(beforeOffer, item.offer_date);
   return (
     <div style={{ position:"fixed", left:tipPos.x+14, top:tipPos.y-10, background:"var(--tooltip-bg)", border:"1px solid var(--border)", borderRadius:10, padding:"12px 16px", fontSize:12, zIndex:400, pointerEvents:"none", maxWidth:310, boxShadow:"0 12px 40px rgba(0,0,0,0.6)" }}>
       <div style={{ fontWeight:700, color:"var(--text-primary)", marginBottom:2, fontSize:13 }}>{item.company}</div>
@@ -297,12 +304,12 @@ function TimelineTooltip({ item, tipPos }) {
       <div style={{ display:"flex", flexDirection:"column", gap:4 }}>
         <div style={{ color:COLORS.applied }}>● Applied: {item.applied}</div>
         {item.recruiter && <div style={{ color:COLORS.recruiter }}>● Recruiter: {item.recruiter} <span style={{ color:"var(--text-dim)", fontSize:11 }}>({dBw(item.applied,item.recruiter)}d)</span></div>}
-        {item.screening && !sameRS && <div style={{ color:COLORS.screening }}>● Screening: {item.screening} <span style={{ color:"var(--text-dim)", fontSize:11 }}>({dBw(item.recruiter,item.screening)}d later)</span></div>}
+        {item.screening && !sameRS && <div style={{ color:COLORS.screening }}>● Screening: {item.screening} <span style={{ color:"var(--text-dim)", fontSize:11 }}>({dBw(latest(item.applied,item.recruiter),item.screening)}d later)</span></div>}
         {item.screening && sameRS  && <div style={{ color:COLORS.screening }}>● Screening: {item.screening} <span style={{ color:"var(--text-dim)", fontSize:11 }}>(same day)</span></div>}
-        {rounds.map((r,ri)=>{ const prev=ri===0?item.screening:rounds[ri-1]; const isFinal=item.rounds_full&&item.rounds_full[ri]&&item.rounds_full[ri].is_final_round; return <div key={ri} style={{ color:isFinal?COLORS.finalRound:COLORS.round }}>● Round {ri+1}{isFinal?" (Final)":""}: {r} <span style={{ color:"var(--text-dim)", fontSize:11 }}>({dBw(prev,r)}d later)</span></div>; })}
-        {item.offer_date && <div style={{ color:COLORS.offer }}>● Offer: {item.offer_date} <span style={{ color:"var(--text-dim)", fontSize:11 }}>({dBw(rounds.length>0?rounds[rounds.length-1]:item.screening,item.offer_date)}d later)</span></div>}
+        {rounds.map((r,ri)=>{ const prev=ri===0?beforeRounds:rounds[ri-1]; const isFinal=item.rounds_full&&item.rounds_full[ri]&&item.rounds_full[ri].is_final_round; return <div key={ri} style={{ color:isFinal?COLORS.finalRound:COLORS.round }}>● Round {ri+1}{isFinal?" (Final)":""}: {r} <span style={{ color:"var(--text-dim)", fontSize:11 }}>({dBw(prev,r)}d later)</span></div>; })}
+        {item.offer_date && <div style={{ color:COLORS.offer }}>● Offer: {item.offer_date} <span style={{ color:"var(--text-dim)", fontSize:11 }}>({dBw(beforeOffer,item.offer_date)}d later)</span></div>}
         {item.rejected
-          ? <div style={{ color:item.status==="Accepted"?COLORS.accepted:item.status==="Withdrawn"?COLORS.withdrawn:COLORS.rejected }}>● {item.status==="Accepted"?"Accepted":item.status==="Withdrawn"?"Withdrawn":"Rejected"}: {item.rejected} <span style={{ color:"var(--text-dim)", fontSize:11 }}>({dBw(item.offer_date?item.offer_date:rounds.length>0?rounds[rounds.length-1]:item.screening,item.rejected)}d later)</span></div>
+          ? <div style={{ color:item.status==="Accepted"?COLORS.accepted:item.status==="Withdrawn"?COLORS.withdrawn:COLORS.rejected }}>● {item.status==="Accepted"?"Accepted":item.status==="Withdrawn"?"Withdrawn":"Rejected"}: {item.rejected} <span style={{ color:"var(--text-dim)", fontSize:11 }}>({dBw(beforeClose,item.rejected)}d later)</span></div>
           : item.pending
             ? <div style={{ color:"#3b82f6" }}>● Active / Pending</div>
             : <div style={{ color:COLORS.ghosted }}>● Ghosted</div>
