@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.0.2
+- Optional Start Date on Accepted applications (`applications.date_start`, run `migrate_date_start.sql`). Shown next to Closed Date and in the timeline tooltip; informational only, not a timeline step and not counted in any duration. Cleared when the status leaves Accepted.
+
 ## v2.0.1
 - Schema: the application ↔ timeline link is now stored once, in `timeline_entries.application_id` (made UNIQUE, one timeline per application). `applications.timeline_id` can be removed; the API still returns `timeline_id`, now derived by join.
 

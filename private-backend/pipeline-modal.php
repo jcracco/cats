@@ -139,7 +139,7 @@ function AppModal({ appId, isAuth, onClose, onSaved, onDeleted, onCopy, initialF
   const [formError, setFormError] = useState("");
 
   const emptyForm = () => ({
-    date_applied: localToday(), date_posted:"",
+    date_applied: localToday(), date_posted:"", date_start:"",
     company:"", via_recruiting_firm:false, recruiting_firm:"",
     job_title:"", location_type:"Remote", location_detail:"", days_onsite:"",
     source:"", referrer_name:"", applied_through:"", resume_version:"", rating:"",
@@ -209,7 +209,7 @@ const STATUS_TO_TL = {
     api("application","GET",null,{id:appId}).then(d=>{
       const a = d.application;
       setForm({
-        date_applied:a.date_applied||"", date_posted:a.date_posted||"", company:a.company||"",
+        date_applied:a.date_applied||"", date_posted:a.date_posted||"", date_start:a.date_start||"", company:a.company||"",
         via_recruiting_firm:!!a.via_recruiting_firm, recruiting_firm:a.recruiting_firm||"",
         job_title:a.job_title||"", location_type:a.location_type||"Remote",
         location_detail:a.location_detail||"", days_onsite:a.days_onsite||"",
@@ -494,6 +494,21 @@ const STATUS_TO_TL = {
                       </div>;
                     })()}
                   </FormField>
+                  {/* Start date: informational only, not a timeline step */}
+                  {form.status==="Accepted" && (
+                    <FormField label="Start Date">
+                      {editing
+                        ? <input className="form-input" type="date" value={form.date_start} min={closedDate||undefined} onChange={e=>sf("date_start",e.target.value)} />
+                        : <span style={{ fontSize:13,color:"var(--text-secondary)" }}>{form.date_start||"—"}</span>}
+                      {(() => {
+                        const d = daysBetween(closedDate, form.date_start);
+                        if (d === null) return null;
+                        return <div style={{ fontSize:11,color:d<0?"#f87171":"var(--text-muted)",marginTop:4 }}>
+                          {d < 0 ? "Before acceptance?" : d === 0 ? "Same day as accepted" : `${d} day${d===1?"":"s"} after accepting`}
+                        </div>;
+                      })()}
+                    </FormField>
+                  )}
                 </div>
               )}
 
@@ -857,6 +872,7 @@ function ExportModal({ onClose }) {
   const EXPORT_FIELDS = [
     { key:'status',              label:'Status' },
     { key:'date_posted',         label:'Date Posted' },
+    { key:'date_start',          label:'Start Date' },
     { key:'via_recruiting_firm', label:'Via Recruiting Firm' },
     { key:'recruiting_firm',     label:'Recruiting Firm' },
     { key:'location',            label:'Location' },

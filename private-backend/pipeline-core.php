@@ -314,6 +314,9 @@ function TimelineTooltip({ item, tipPos }) {
             ? <div style={{ color:"#3b82f6" }}>● Active / Pending</div>
             : <div style={{ color:COLORS.ghosted }}>● Ghosted</div>
         }
+        {item.status==="Accepted" && item.date_start && (
+          <div style={{ color:"var(--text-secondary)" }}>Starts: {item.date_start}{item.rejected && <span style={{ color:"var(--text-dim)", fontSize:11 }}> ({dBw(item.rejected,item.date_start)}d after acceptance)</span>}</div>
+        )}
         {(() => {
           const lastEvent  = rounds.length>0 ? rounds[rounds.length-1] : (item.screening || item.recruiter || item.applied);
           const lastEventDate = pd(lastEvent);
@@ -1193,6 +1196,7 @@ function SharedTimelineView({ allApps }) {
         rejected:       a.timeline_date_closed,   // timeline's own closed date (Ghosted = null)
         offer_date:     a.offer_date || null,
         status:         a.status,
+        date_start:     a.date_start || null,
         pending:        !!a.pending,
         rounds:         (a.rounds || []).map(r => r.interview_date).filter(Boolean),
         rounds_full:    a.rounds || [],
@@ -1257,6 +1261,7 @@ function TimelineTab({ isAuth, onRowClick, onLinkClick, refreshKey }) {
         rejected:  e.date_closed,
         offer_date: e.offer_date||null,
         status:    e.status,
+        date_start: e.date_start||null,
         pending:   !!e.pending,
         rounds:      (e.rounds_full||[]).map(r=>r.interview_date).filter(Boolean),
         rounds_full: e.rounds_full||[],

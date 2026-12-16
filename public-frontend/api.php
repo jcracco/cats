@@ -122,6 +122,11 @@ function app_date_closed(array $b): ?string {
     if (!in_array($b['status'] ?? 'Applied', CLOSED_STATUSES, true)) return null;
     return date_or_null($b, 'date_closed') ?? date('Y-m-d');
 }
+// First day at the new job: kept only on Accepted applications. Informational —
+// it is not a timeline step and does not count toward any duration.
+function app_date_start(array $b): ?string {
+    return ($b['status'] ?? '') === 'Accepted' ? date_or_null($b, 'date_start') : null;
+}
 function int_or_null(array $data, string $key): ?int {
     $v = $data[$key] ?? null;
     return ($v !== null && $v !== '') ? (int)$v : null;
@@ -308,7 +313,7 @@ if ($action === 'applications') {
     $sort_sql   = $sort_map[$_GET['sort'] ?? ''] ?? 'a.date_applied DESC';
     $group_order = "CASE a.status WHEN 'Interviewing' THEN 1 WHEN 'Offer' THEN 2 WHEN 'Applied' THEN 3 WHEN 'Accepted' THEN 4 WHEN 'Rejected' THEN 5 WHEN 'Ghosted' THEN 6 WHEN 'Not Selected' THEN 7 WHEN 'No Answer' THEN 8 WHEN 'Withdrawn' THEN 9 ELSE 10 END";
 
-    $sql  = "SELECT a.id, a.date_applied, a.date_posted, a.date_closed, a.company, a.via_recruiting_firm, a.recruiting_firm,
+    $sql  = "SELECT a.id, a.date_applied, a.date_posted, a.date_closed, a.date_start, a.company, a.via_recruiting_firm, a.recruiting_firm,
                     a.job_title, a.location_type, a.location_detail, a.days_onsite,
                     a.source, a.referrer_name, a.applied_through, a.resume_version, a.rating, a.status,
                     a.salary_requested, a.salary_listed, a.salary_type,
@@ -408,16 +413,16 @@ if ($action === 'application_add') {
     auth_required();
     $b = body(); $pdo = db(); $uid = authed_uid();
     $stmt = $pdo->prepare("INSERT INTO applications
-        (user_id,date_applied,date_posted,date_closed,company,via_recruiting_firm,recruiting_firm,job_title,
+        (user_id,date_applied,date_posted,date_closed,date_start,company,via_recruiting_firm,recruiting_firm,job_title,
          location_type,location_detail,days_onsite,source,referrer_name,applied_through,
          resume_version,rating,status,job_id,job_link,dashboard_link,
          salary_requested,salary_listed,salary_type,contacts,notes,job_description,
          cover_letter,has_outreach,outreach_notes,has_referral)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
     $stmt->execute([
         $uid,
         date_or_null($b,'date_applied') ?? date('Y-m-d'),
-        date_or_null($b,'date_posted'), app_date_closed($b),
+        date_or_null($b,'date_posted'), app_date_closed($b), app_date_start($b),
         str_or_null($b,'company'), (int)($b['via_recruiting_firm']??0), str_or_null($b,'recruiting_firm'),
         trim($b['job_title']??''), $b['location_type']??'Remote', str_or_null($b,'location_detail'),
         str_or_null($b,'days_onsite'), str_or_null($b,'source'), str_or_null($b,'referrer_name'),
@@ -443,7 +448,7 @@ if ($action === 'application_update') {
     $cur->execute([$id, $uid]); $current = $cur->fetch();
     if (!$current) fail('Not found', 404);
     $stmt = $pdo->prepare("UPDATE applications SET
-        date_applied=?,date_posted=?,date_closed=?,company=?,via_recruiting_firm=?,recruiting_firm=?,job_title=?,
+        date_applied=?,date_posted=?,date_closed=?,date_start=?,company=?,via_recruiting_firm=?,recruiting_firm=?,job_title=?,
         location_type=?,location_detail=?,days_onsite=?,source=?,referrer_name=?,applied_through=?,
         resume_version=?,rating=?,status=?,job_id=?,job_link=?,dashboard_link=?,
         salary_requested=?,salary_listed=?,salary_type=?,contacts=?,notes=?,job_description=?,
@@ -451,7 +456,7 @@ if ($action === 'application_update') {
         WHERE id=? AND user_id=?");
     $stmt->execute([
         date_or_null($b,'date_applied') ?? date('Y-m-d'),
-        date_or_null($b,'date_posted'), app_date_closed($b),
+        date_or_null($b,'date_posted'), app_date_closed($b), app_date_start($b),
         str_or_null($b,'company'), (int)($b['via_recruiting_firm']??0), str_or_null($b,'recruiting_firm'),
         trim($b['job_title']??''), $b['location_type']??'Remote', str_or_null($b,'location_detail'),
         str_or_null($b,'days_onsite'), str_or_null($b,'source'), str_or_null($b,'referrer_name'),
@@ -487,7 +492,7 @@ if ($action === 'timeline') {
     $stmt = $pdo->prepare("
         SELECT t.*,
                a.company, a.job_title AS position, a.rating, a.date_applied,
-               a.status, a.via_recruiting_firm, a.recruiting_firm
+               a.status, a.date_start, a.via_recruiting_firm, a.recruiting_firm
         FROM timeline_entries t
         JOIN applications a ON t.application_id = a.id
         WHERE a.user_id = ?
@@ -512,7 +517,7 @@ if ($action === 'timeline_entry') {
     $stmt = $pdo->prepare("
         SELECT t.*,
                a.company, a.job_title AS position, a.rating, a.date_applied,
-               a.status, a.via_recruiting_firm, a.recruiting_firm
+               a.status, a.date_start, a.via_recruiting_firm, a.recruiting_firm
         FROM timeline_entries t
         JOIN applications a ON t.application_id = a.id
         WHERE t.id=? AND a.user_id=?
@@ -720,8 +725,11 @@ if ($action === 'application_status') {
     $id = (int)($_GET['id']??0); $b = body(); $pdo = db(); $uid = authed_uid();
     $status = $b['status'] ?? null;
     if (!$status) fail('Missing status');
-    $stmt = $pdo->prepare("UPDATE applications SET status=?, date_closed=? WHERE id=? AND user_id=?");
-    $stmt->execute([$status, in_array($status, CLOSED_STATUSES, true) ? date('Y-m-d') : null, $id, $uid]);
+    // Leaving Accepted drops the start date; staying Accepted keeps it
+    $stmt = $pdo->prepare("UPDATE applications SET status=?, date_closed=?,
+                           date_start = IF(? = 'Accepted', date_start, NULL)
+                           WHERE id=? AND user_id=?");
+    $stmt->execute([$status, in_array($status, CLOSED_STATUSES, true) ? date('Y-m-d') : null, $status, $id, $uid]);
     // Sync timeline entry if one exists
     $cur = $pdo->prepare("SELECT t.id AS timeline_id, a.company, a.job_title, a.date_applied, a.rating, a.via_recruiting_firm, a.recruiting_firm
                           FROM applications a LEFT JOIN timeline_entries t ON t.application_id = a.id

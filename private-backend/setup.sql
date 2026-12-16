@@ -132,6 +132,8 @@ CREATE TABLE IF NOT EXISTS applications (
     date_posted         DATE                        DEFAULT NULL,  -- when the posting went live (optional)
     date_closed         DATE                        DEFAULT NULL,  -- set for closing statuses; NULL while active or Ghosted.
                                                                    -- Kept in sync with timeline_entries.date_closed
+    date_start          DATE                        DEFAULT NULL,  -- first day at the job; Accepted only. Informational,
+                                                                   -- not a timeline step and not counted in durations
 
     -- Company / recruiting firm
     company             VARCHAR(255)                DEFAULT NULL,

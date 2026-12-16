@@ -1213,6 +1213,10 @@ function _mockAppDateClosed(body) {
   if (!MOCK_CLOSED_STATUSES.includes(body.status || "Applied")) return null;
   return body.date_closed || localToday();
 }
+// Mirrors app_date_start() in api.php
+function _mockAppDateStart(body) {
+  return body.status === "Accepted" ? (body.date_start || null) : null;
+}
 
 // ── Mock API — exposed as window.mockApi, called by api() in pipeline-core.php ─
 window.mockApi = async function(action, method="GET", body=null, params={}) {
@@ -1374,7 +1378,7 @@ window.mockApi = async function(action, method="GET", body=null, params={}) {
   // ── Application — add ──────────────────────────────────────────────────────
   if (action === "application_add") {
     if (!s.auth) throw new Error("Not authenticated");
-    const newApp = { ...body, date_closed: _mockAppDateClosed(body), id: s.nextAppId++, user_id: 1, via_recruiting_firm: body.via_recruiting_firm?1:0,
+    const newApp = { ...body, date_closed: _mockAppDateClosed(body), date_start: _mockAppDateStart(body), id: s.nextAppId++, user_id: 1, via_recruiting_firm: body.via_recruiting_firm?1:0,
       status: body.status || "Applied",
       created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
     s.apps.push(newApp);
@@ -1390,7 +1394,7 @@ window.mockApi = async function(action, method="GET", body=null, params={}) {
     if (idx < 0) throw new Error("Not found");
     const prev = s.apps[idx];
     const { timeline_id: _ignored, ...fields } = body; // never store a back-pointer on the app
-    s.apps[idx] = { ...prev, ...fields, date_closed: _mockAppDateClosed(body), id: prev.id, via_recruiting_firm: body.via_recruiting_firm?1:0 };
+    s.apps[idx] = { ...prev, ...fields, date_closed: _mockAppDateClosed(body), date_start: _mockAppDateStart(body), id: prev.id, via_recruiting_firm: body.via_recruiting_firm?1:0 };
     const prevTl = _tlOf(s, prev.id);
     if (body.status === "Interviewing" && !prevTl) _mockAutoCreateTimeline(s, prev.id);
     // Save timeline updates if provided
@@ -1430,6 +1434,7 @@ window.mockApi = async function(action, method="GET", body=null, params={}) {
     app.status = body.status;
     const today = body.today || localToday();
     app.date_closed = MOCK_CLOSED_STATUSES.includes(body.status) ? today : null;
+    if (body.status !== "Accepted") app.date_start = null;
     const tl = _tlOf(s, app.id);
     if (tl) {
       if (body.status === "Ghosted") { tl.pending=0; tl.date_closed=null; }
@@ -1453,6 +1458,7 @@ window.mockApi = async function(action, method="GET", body=null, params={}) {
         rating: app?.rating || null,
         date_applied: app?.date_applied || null,
         status: app?.status || null,
+        date_start: app?.date_start || null,
         via_recruiting_firm: app?.via_recruiting_firm||0,
         recruiting_firm: app?.recruiting_firm||null,
         rounds: rnds.map(r=>r.interview_date).filter(Boolean),

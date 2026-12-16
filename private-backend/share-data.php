@@ -13,7 +13,7 @@
 // Slim variant: every application column except contacts, job_description,
 // user_id and the created/updated timestamps.
 const SHARE_SLIM_COLS = [
-    'id', 'date_applied', 'date_posted', 'date_closed',
+    'id', 'date_applied', 'date_posted', 'date_closed', 'date_start',
     'company', 'via_recruiting_firm', 'recruiting_firm',
     'job_title', 'job_id', 'job_link', 'dashboard_link',
     'location_type', 'location_detail', 'days_onsite',
