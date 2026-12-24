@@ -262,7 +262,9 @@ function buildStats(sorted) {
   const shortest   = durations.length ? durations.reduce((a,b)=>a.days<=b.days?a:b) : null;
   const longest    = durations.length ? durations.reduce((a,b)=>a.days>=b.days?a:b) : null;
   const reachedFinal = sorted.filter(d => (d.rounds_full||[]).some(r=>r.is_final_round)).length;
-  return { withI, ghost, r2nd, totalIntvw, avgR, avgS, maxR, maxRC, shortest, longest, reachedFinal };
+  // Same rule as the API's offer filter: an offer date, or a status that implies one
+  const offers     = sorted.filter(d => d.offer_date || ["Offer","Accepted"].includes(d.status)).length;
+  return { withI, ghost, r2nd, totalIntvw, avgR, avgS, maxR, maxRC, shortest, longest, reachedFinal, offers };
 }
 
 // ── Timeline: Legend ──────────────────────────────────────────────────────────
@@ -400,13 +402,17 @@ function PipelineRow({ item, hovered, setHov, setTipPos, toX, onRowClick, onLink
 // ── Timeline: PipelineGrid ────────────────────────────────────────────────────
 function PipelineGrid({ sorted, hovered, setHov, tipPos, setTipPos, zones, toX, monthLabels, onRowClick, onLinkClick }) {
   return (
-    <div style={{ overflowX:"auto" }}>
+    // Nothing may stick out past the right edge: overflowX:auto turns any spill
+    // (even 1px) into a scrollbar with nothing to scroll to.
+    <div style={{ overflowX:"auto", overflowY:"hidden" }}>
       <div style={{ minWidth:760 }}>
         <div style={{ display:"flex", marginLeft:LABEL_W, position:"relative", height:22, marginBottom:6 }}>
-          {monthLabels.map(({label,x})=><div key={label} style={{ position:"absolute", left:`${x}%`, fontSize:10, color:"var(--text-muted)", transform:"translateX(-50%)", whiteSpace:"nowrap", letterSpacing:1 }}>{label}</div>)}
+          {/* The last label marks the axis end (x = 100%): right-align it instead of centring it */}
+          {monthLabels.map(({label,x})=><div key={label} style={{ position:"absolute", left:`${x}%`, fontSize:10, color:"var(--text-muted)", transform:x>=99.5?"translateX(-100%)":"translateX(-50%)", whiteSpace:"nowrap", letterSpacing:1 }}>{label}</div>)}
         </div>
         <div style={{ position:"relative" }}>
-          <div style={{ position:"absolute", top:0, left:LABEL_W, right:0, bottom:0, pointerEvents:"none", zIndex:0 }}>
+          {/* Grid lines, gap zones and the today marker are decoration: clip them at the axis edge */}
+          <div style={{ position:"absolute", top:0, left:LABEL_W, right:0, bottom:0, pointerEvents:"none", zIndex:0, overflow:"hidden" }}>
             {monthLabels.map(({label,x})=><div key={label} style={{ position:"absolute", left:`${x}%`, top:0, bottom:0, width:1, background:"var(--grid-line)" }} />)}
             {zones.map((z,zi)=>(
               <div key={zi}>
@@ -417,7 +423,8 @@ function PipelineGrid({ sorted, hovered, setHov, tipPos, setTipPos, zones, toX, 
               </div>
             ))}
             <div style={{ position:"absolute", left:`${toX(TODAY)}%`, top:0, bottom:0, borderLeft:"1px dashed rgba(96,165,250,0.4)" }} />
-            <div style={{ position:"absolute", left:`calc(${toX(TODAY)}% + 4px)`, top:4, fontSize:9, color:"rgba(96,165,250,0.7)", letterSpacing:2, textTransform:"uppercase" }}>today</div>
+            {/* Near the right edge the label would be clipped: put it on the left of the line instead */}
+            <div style={{ position:"absolute", left:`${toX(TODAY)}%`, transform:toX(TODAY)>90?"translateX(calc(-100% - 4px))":"translateX(4px)", top:4, fontSize:9, color:"rgba(96,165,250,0.7)", letterSpacing:2, textTransform:"uppercase", whiteSpace:"nowrap" }}>today</div>
           </div>
           {sorted.map(item=><PipelineRow key={item.id} item={item} hovered={hovered} setHov={setHov} setTipPos={setTipPos} toX={toX} onRowClick={onRowClick} onLinkClick={onLinkClick} />)}
         </div>
@@ -428,7 +435,7 @@ function PipelineGrid({ sorted, hovered, setHov, tipPos, setTipPos, zones, toX, 
 
 // ── Timeline: StatsRow ────────────────────────────────────────────────────────
 function TimelineStatsRow({ sorted, zones, totalApps }) {
-  const { withI, ghost, r2nd, totalIntvw, avgR, avgS, maxR, maxRC, shortest, longest, reachedFinal } = buildStats(sorted);
+  const { withI, ghost, r2nd, totalIntvw, avgR, avgS, maxR, maxRC, shortest, longest, reachedFinal, offers } = buildStats(sorted);
   const screenings = sorted.length;
   const [showMore, setShowMore] = useState(false);
   return (
@@ -438,8 +445,10 @@ function TimelineStatsRow({ sorted, zones, totalApps }) {
           <StatBox label="Total Applications"     value={totalApps ?? "…"} />
           <StatBox label="Screenings"             value={screenings} pct={totalApps?((screenings/totalApps)*100).toFixed(1):null} pctLabel="of applications" />
           <StatBox label="Reached Hiring Manager" value={withI}      pct={screenings?((withI/screenings)*100).toFixed(0):null}    pctLabel="of screenings" />
-          <StatBox label="Passed 1st Round"       value={r2nd}       pct={withI?((r2nd/withI)*100).toFixed(0):null}              pctLabel="of HM interviews" />
-          <StatBox label="Reached Final Round"    value={reachedFinal} pct={withI?((reachedFinal/withI)*100).toFixed(0):null}    pctLabel="of HM interviews" />
+          {/* Later funnel boxes appear only once they have something to count */}
+          {r2nd > 0         && <StatBox label="Passed 1st Round"    value={r2nd}         pct={withI?((r2nd/withI)*100).toFixed(0):null}              pctLabel="of HM interviews" />}
+          {reachedFinal > 0 && <StatBox label="Reached Final Round" value={reachedFinal} pct={withI?((reachedFinal/withI)*100).toFixed(0):null} pctLabel="of HM interviews" />}
+          {offers > 0       && <StatBox label="Offers"              value={offers}       pct={reachedFinal?((offers/reachedFinal)*100).toFixed(0):null} pctLabel="of final rounds" />}
         </StatGroup>
         <StatGroup label="‎">
           <StatBox label="Total Interviews" value={totalIntvw} />
