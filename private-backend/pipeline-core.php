@@ -164,9 +164,10 @@ function Dot({ x, color, glow, size=9, border=false }) {
 }
 
 // ── Shared: StatBox ───────────────────────────────────────────────────────────
-function StatBox({ label, value, editable, onChange, pct, pctLabel }) {
+// hint: optional note shown on hover (what the number means, or details the card has no room for)
+function StatBox({ label, value, editable, onChange, pct, pctLabel, hint }) {
   return (
-    <div className="stat-card">
+    <div className={`stat-card${hint ? " has-hint" : ""}`}>
       <div className="stat-card-label">{label}</div>
       <div style={{ display:"flex", alignItems:"baseline", gap:8 }}>
         {editable
@@ -175,6 +176,7 @@ function StatBox({ label, value, editable, onChange, pct, pctLabel }) {
         {pct && <span className="stat-card-pct">{pct}%</span>}
       </div>
       <div className="stat-card-sub">{pctLabel || " "}</div>
+      {hint && <div className="stat-card-hint">{hint}</div>}
     </div>
   );
 }
@@ -248,15 +250,62 @@ function buildTimelineData(sorted) {
 }
 
 // ── Timeline: buildStats ──────────────────────────────────────────────────────
+// ── Timeline: peak concurrency ──────────────────────────────────────────────
+// Day numbers from "YYYY-MM-DD" strings, so time zones can't shift a date by one
+const dayNum   = s => { const [y,m,d] = String(s).slice(0,10).split("-").map(Number); return Date.UTC(y,m-1,d)/86400000; };
+const todayNum = () => Date.UTC(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate())/86400000;
+// "Mar 3", plus " '25" when not this year (once per range when both ends share the year)
+const yearOf   = n => new Date(n*86400000).getUTCFullYear();
+const yearTag  = n => yearOf(n) === TODAY.getFullYear() ? "" : ` '${String(yearOf(n)).slice(2)}`;
+const fmtDay   = (n, withYear=true) => new Date(n*86400000).toLocaleDateString("en-US", { month:"short", day:"numeric", timeZone:"UTC" }) + (withYear ? yearTag(n) : "");
+const fmtRange = (a, b) => a === b ? fmtDay(a) : `${fmtDay(a, yearOf(a)!==yearOf(b))} – ${fmtDay(b)}`;
+
+// Most applications in process on the same day, and the day ranges where that peak held.
+// In process = from the first response (recruiter, screening or first round) until closed;
+// still pending runs to today; ghosted ends 14 days after the last activity, as drawn on the timeline.
+function peakConcurrency(sorted) {
+  const today = todayNum();
+  const spans = sorted.map(i => {
+    const rounds = i.rounds || [];
+    const first  = i.recruiter || i.screening || rounds[0] || i.applied;
+    const last   = rounds.length ? rounds[rounds.length-1] : (i.screening || i.recruiter || i.applied);
+    const end    = i.rejected ? dayNum(i.rejected) : i.pending ? today : dayNum(last) + 14;
+    return [dayNum(first), Math.min(end, today)];
+  }).filter(([s,e]) => !isNaN(s) && !isNaN(e) && e >= s);
+  if (!spans.length) return null;
+
+  // Sweep: +1 on a span's first day, -1 the day after its last day
+  const delta = new Map();
+  for (const [s,e] of spans) { delta.set(s, (delta.get(s)||0)+1); delta.set(e+1, (delta.get(e+1)||0)-1); }
+  const keys = [...delta.keys()].sort((a,b)=>a-b);
+  let cur = 0, max = 0, ranges = [];
+  for (let k = 0; k < keys.length-1; k++) {
+    cur += delta.get(keys[k]);
+    const from = keys[k], to = keys[k+1]-1;
+    if (cur > max) { max = cur; ranges = [[from,to]]; }
+    else if (cur === max && max > 0) {
+      const lastR = ranges[ranges.length-1];
+      if (lastR[1] === from-1) lastR[1] = to; else ranges.push([from,to]);
+    }
+  }
+  const [from, to] = ranges[0];
+  const first = to >= today ? `since ${fmtDay(from)}` : fmtRange(from, to);
+  const all = ranges.map(([a,b]) => b >= today ? `since ${fmtDay(a)}` : fmtRange(a,b));
+  return { max, all, label: ranges.length > 1 ? `${first} +${ranges.length-1} more` : first };
+}
+
 function buildStats(sorted) {
   const withI      = sorted.filter(d=>d.rounds&&d.rounds.length>0).length;
   const ghost      = sorted.filter(d=>!d.rejected&&!d.pending).length;
   const r2nd       = sorted.filter(d=>d.rounds&&d.rounds.length>=2).length;
   const totalIntvw = sorted.reduce((s,i)=>s+(i.screening?1:0)+(i.rounds?i.rounds.length:0), 0);
-  const avgR       = Math.round(sorted.reduce((s,i)=>s+(dBw(i.applied,i.recruiter)||0),0)/sorted.length);
-  const avgS       = Math.round(sorted.reduce((s,i)=>s+(dBw(i.applied,i.screening)||0),0)/sorted.length);
+  // Averages only over applications that have the date: a missing date is not "0 days"
+  const daysTo     = key => sorted.map(i=>dBw(i.applied,i[key])).filter(d=>d!==null);
+  const avgOf      = ds => ds.length ? Math.round(ds.reduce((a,b)=>a+b,0)/ds.length) : null;
+  const toR        = daysTo("recruiter"), toS = daysTo("screening");
+  const avgR       = avgOf(toR), avgS = avgOf(toS), nR = toR.length, nS = toS.length;
   const maxR       = Math.max(...sorted.map(d=>d.rounds?d.rounds.length:0));
-  const maxRC      = sorted.filter(d=>d.rounds&&d.rounds.length===maxR).map(d=>d.company).join(", ");
+  const maxRC      = maxR > 0 ? sorted.filter(d=>d.rounds&&d.rounds.length===maxR).map(d=>d.company) : [];
   const completed  = sorted.filter(d => d.rejected && typeof d.rejected==="string" && d.rejected.length>=8);
   const durations  = completed.map(d=>({company:d.company,days:dBw(d.applied,d.rejected)})).filter(d=>d.days!==null&&d.days>0);
   const shortest   = durations.length ? durations.reduce((a,b)=>a.days<=b.days?a:b) : null;
@@ -264,7 +313,7 @@ function buildStats(sorted) {
   const reachedFinal = sorted.filter(d => (d.rounds_full||[]).some(r=>r.is_final_round)).length;
   // Same rule as the API's offer filter: an offer date, or a status that implies one
   const offers     = sorted.filter(d => d.offer_date || ["Offer","Accepted"].includes(d.status)).length;
-  return { withI, ghost, r2nd, totalIntvw, avgR, avgS, maxR, maxRC, shortest, longest, reachedFinal, offers };
+  return { withI, ghost, r2nd, totalIntvw, avgR, avgS, nR, nS, maxR, maxRC, shortest, longest, reachedFinal, offers };
 }
 
 // ── Timeline: Legend ──────────────────────────────────────────────────────────
@@ -435,7 +484,8 @@ function PipelineGrid({ sorted, hovered, setHov, tipPos, setTipPos, zones, toX, 
 
 // ── Timeline: StatsRow ────────────────────────────────────────────────────────
 function TimelineStatsRow({ sorted, zones, totalApps }) {
-  const { withI, ghost, r2nd, totalIntvw, avgR, avgS, maxR, maxRC, shortest, longest, reachedFinal, offers } = buildStats(sorted);
+  const { withI, ghost, r2nd, totalIntvw, avgR, avgS, nR, nS, maxR, maxRC, shortest, longest, reachedFinal, offers } = buildStats(sorted);
+  const peak = peakConcurrency(sorted);
   const screenings = sorted.length;
   const [showMore, setShowMore] = useState(false);
   return (
@@ -460,15 +510,25 @@ function TimelineStatsRow({ sorted, zones, totalApps }) {
       {showMore && (
         <div className="stats-bar hide-mobile" style={{ marginTop:6, marginBottom:0, animation:"dropdownIn 0.14s ease" }}>
           <StatGroup label="Process Time">
-            <StatBox label="Avg → Recruiter"  value={`${avgR}d`} />
-            <StatBox label="Avg → Screening"  value={`${avgS}d`} />
+            <StatBox label="Avg → Recruiter"  value={avgR===null?"—":`${avgR}d`}
+              hint={`Average days from applying to the first recruiter contact, across the ${nR} application${nR===1?"":"s"} that had one.`} />
+            <StatBox label="Avg → Screening"  value={avgS===null?"—":`${avgS}d`}
+              hint={`Average days from applying to the screening call, across the ${nS} application${nS===1?"":"s"} that had one.`} />
             {longest  && <StatBox label="Longest Process"  value={`${longest.days}d`} pctLabel={longest.company} />}
             {shortest && <StatBox label="Shortest Process" value={`${shortest.days}d`} pctLabel={shortest.company} />}
           </StatGroup>
           <StatGroup label="Interview Activity">
             <StatBox label="Pipeline Gaps" value={zones.length} />
             <StatBox label="Ghosted"       value={ghost} />
-            <StatBox label="Most Rounds"   value={`${maxRC} ×${maxR}`} />
+            {/* One company on the card; ties go in the hover note */}
+            <StatBox label="Most Rounds"   value={maxRC.length ? `${maxRC[0]} ×${maxR}` : "—"}
+              pctLabel={maxRC.length > 1 ? `+${maxRC.length-1} more` : null}
+              hint={maxRC.length > 1 ? <>{maxRC.length} applications reached {maxR} rounds:{maxRC.map((c,ci)=><div key={ci}>· {c}</div>)}</> : null} />
+            {peak && <StatBox label="Most Concurrent" value={peak.max} pctLabel={peak.label}
+              hint={<>
+                Most applications in process on the same day: from the first response until closed (ghosted: 14 days after the last contact).
+                {peak.all.length > 1 && <div style={{ marginTop:6 }}>Reached {peak.max} on:{peak.all.map(r=><div key={r}>· {r}</div>)}</div>}
+              </>} />}
           </StatGroup>
         </div>
       )}

@@ -599,6 +599,27 @@ h1 {
   color: #3b82f6;
   margin-left: 6px;
 }
+/* Hover note on a stat card */
+.stat-card.has-hint { position: relative; cursor: help; }
+.stat-card-hint {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 300;
+  width: max-content;
+  max-width: 240px;
+  padding: 8px 10px;
+  background: var(--tooltip-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  white-space: normal;
+}
+.stat-card.has-hint:hover .stat-card-hint { display: block; }
 
 /* ── Filters ─────────────────────────────────────────────────────────────── */
 .filters {
